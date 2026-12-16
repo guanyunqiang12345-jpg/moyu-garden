@@ -1,0 +1,10 @@
+# 本地运行产物
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+
+# 旧版本/临时文件
+cfd
+srv*.log
+tm.log
