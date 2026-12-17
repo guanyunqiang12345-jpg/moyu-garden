@@ -6,8 +6,8 @@
 
 没有战斗，没有失败，没有广告，没有服务器。打开就能玩，数据只存在你自己的浏览器里。
 
-![主菜单](docs/preview.png)
-![打赏支持](docs/preview-tip.png)
+![主菜单](https://aka.doubaocdn.com/s/Qa259Wtq2J)
+![打赏支持](https://aka.doubaocdn.com/s/2M7eO08K6W)
 
 ## 玩法
 
