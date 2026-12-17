@@ -3983,6 +3983,132 @@ textarea.input{resize:none;line-height:1.6;}
       return g;
     },
 
+    /* ---- 每个房间各自的背景音乐：五声音阶随机走句 + 长音铺底（实时合成，不加载音频） ---- */
+    MUSIC: {
+      hall:   { bpm: 52,  oct: 4, wave: 'sine',     scale: [0, 2, 4, 7, 9],       density: 0.55, len: 2.6, lead: 0.075, bass: 0.035, bassEvery: 8, pad: 0.05 },
+      '70s':  { bpm: 64,  oct: 4, wave: 'triangle', scale: [0, 2, 4, 7, 9, 11],   density: 0.62, len: 1.5, lead: 0.07,  bass: 0.04,  bassEvery: 8, pad: 0.035, vib: true },
+      '80s':  { bpm: 92,  oct: 4, wave: 'square',   scale: [0, 2, 3, 7, 9, 10],   density: 0.7,  len: 0.5, lead: 0.045, bass: 0.05,  bassEvery: 4, pad: 0.03 },
+      '90s':  { bpm: 76,  oct: 4, wave: 'triangle', scale: [0, 2, 4, 5, 7, 9],    density: 0.62, len: 1.0, lead: 0.06,  bass: 0.04,  bassEvery: 6, pad: 0.03 },
+      arcade: { bpm: 138, oct: 5, wave: 'square',   scale: [0, 3, 5, 7, 10],      density: 0.85, len: 0.22, lead: 0.042, bass: 0.045, bassEvery: 4, pad: 0 },
+      pit:    { bpm: 40,  oct: 2, wave: 'sine',     scale: [0, 3, 7, 10],         density: 0.35, len: 3.5, lead: 0.05,  bass: 0.05,  bassEvery: 4, pad: 0.045 }
+    },
+    musicGain: null,
+    musicTimer: null,
+    musicNodes: [],
+    musicIdx: {},
+
+    // 一个音：带柔和的起落包络
+    playNote(freq, when, dur, type, peak, vib, dest) {
+      const c = this.ctx; if (!c) return;
+      const o = c.createOscillator();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, when);
+      if (vib) {
+        const lfo = c.createOscillator(); lfo.frequency.value = 4.6;
+        const lg = c.createGain(); lg.gain.value = freq * 0.006;
+        lfo.connect(lg); lg.connect(o.frequency);
+        lfo.start(when); lfo.stop(when + dur + 0.2);
+      }
+      const g = c.createGain();
+      const atk = Math.min(0.35, Math.max(0.012, dur * 0.18));
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(peak, when + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(dest || this.musicGain);
+      o.start(when); o.stop(when + dur + 0.1);
+    },
+
+    // 铺底长音：两个微微走音的正弦叠在一起
+    padVoice(freq, when, dur, peak, dest) {
+      const c = this.ctx; if (!c) return;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(peak, when + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.connect(lp); lp.connect(dest || this.musicGain);
+      [-6, 6].forEach(cents => {
+        const o = c.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, when);
+        o.detune.setValueAtTime(cents, when);
+        o.connect(g); o.start(when); o.stop(when + dur + 0.2);
+      });
+    },
+
+    stepMusic(id, cfg, step, when) {
+      const rootF = 220 * Math.pow(2, cfg.oct - 4);
+      const sc = cfg.scale;
+      if (!this.musicIdx[id]) this.musicIdx[id] = Math.floor(sc.length / 2);
+      if (Math.random() < cfg.density) {
+        let i = this.musicIdx[id];
+        i += (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.3 ? 2 : 1);
+        if (i < 0) i = 0; if (i > sc.length - 1) i = sc.length - 1;
+        this.musicIdx[id] = i;
+        const f = rootF * Math.pow(2, sc[i] / 12);
+        this.playNote(f, when, cfg.len * (0.9 + Math.random() * 0.25), cfg.wave, cfg.lead, cfg.vib);
+      }
+      // 低音：每小节一个根音
+      if (cfg.bassEvery && step % cfg.bassEvery === 0) {
+        this.playNote(rootF / 2, when, Math.max(1.2, cfg.len * 1.6), 'sine', cfg.bass);
+      }
+      // 和声铺底：每 16 步换一次
+      if (cfg.pad && step % 16 === 0) {
+        const beat = 60 / cfg.bpm;
+        this.padVoice(rootF / 2, when, beat * 16 * 0.95, cfg.pad);
+        this.padVoice(rootF / 2 * Math.pow(2, 7 / 12), when + 0.05, beat * 16 * 0.95, cfg.pad * 0.65);
+      }
+    },
+
+    startMusic(id) {
+      const c = this.ctx; if (!c) return;
+      const cfg = this.MUSIC[id]; if (!cfg) return;
+      this.stopMusic(1.4);
+      const g = c.createGain();
+      g.gain.value = 0.0001;
+      g.connect(this.master);
+      // 一点点空间感：短延迟 + 反馈
+      const dly = c.createDelay(1.0); dly.delayTime.value = 0.3;
+      const fb = c.createGain(); fb.gain.value = 0.24;
+      const wet = c.createGain(); wet.gain.value = 0.3;
+      g.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(this.master);
+      g.gain.exponentialRampToValueAtTime(1, c.currentTime + 2.4);
+      this.musicGain = g;
+
+      const beat = 60 / cfg.bpm;
+      const stepDur = beat / 2;
+      let step = 0;
+      let next = c.currentTime + 0.3;
+      const self = this;
+      const tick = () => {
+        if (!self.on || self.musicGain !== g) return;
+        const horizon = c.currentTime + 0.9;
+        let guard = 0;
+        while (next < horizon && guard++ < 32) {
+          self.stepMusic(id, cfg, step, next);
+          next += stepDur;
+          step++;
+        }
+      };
+      tick();
+      this.musicTimer = setInterval(tick, 180);
+    },
+
+    stopMusic(fade) {
+      const c = this.ctx;
+      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+      const g = this.musicGain;
+      this.musicGain = null;
+      if (g && c) {
+        const d = fade || 0.9;
+        g.gain.cancelScheduledValues(c.currentTime);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d);
+        const gg = g;
+        setTimeout(() => { try { gg.disconnect(); } catch (e) {} }, (d + 0.5) * 1000);
+      }
+    },
+
     setScene(id) {
       if (!this.on) { this.scene = id; return; }
       const c = this.ctx;
@@ -3996,10 +4122,11 @@ textarea.input{resize:none;line-height:1.6;}
       }
       this.scene = id;
       const g = this.bed(id);
-      const lvl = { pit: 0.15, hall: 0.055, '70s': 0.045, '80s': 0.05, '90s': 0.035, arcade: 0.05 }[id] || 0.045;
+      const lvl = { pit: 0.16, hall: 0.07, '70s': 0.06, '80s': 0.065, '90s': 0.05, arcade: 0.065 }[id] || 0.05;
       g.gain.setValueAtTime(0.0001, c.currentTime);
       g.gain.exponentialRampToValueAtTime(lvl, c.currentTime + 2.0);
       this.sceneGain = g;
+      this.startMusic(id);
     },
 
     // 有人掉进坑里：一声远远的、往下沉的风
@@ -4094,6 +4221,9 @@ textarea.input{resize:none;line-height:1.6;}
     stop() {
       if (!this.ctx) return;
       this.on = false;
+      this.stopMusic(0.6);
+      this.scene = null;
+      this.sceneGain = null;
       this.timers.forEach(t => clearInterval(t));
       this.timers = [];
       const c = this.ctx;
@@ -4324,7 +4454,8 @@ textarea.input{resize:none;line-height:1.6;}
       '<li><b>纪念牌</b>：靠近后查看、编辑、删除；也可以在主菜单直接创建。</li>' +
       '<li><b>五个片区</b>：静坐厅 / 70 后 / 80 后 / 90 后纪念园 / 天坑，用一条小路连通，随时往返。</li>' +
       '<li><b>小动物</b>：石碑之间藏着猫、狗、兔子、松鼠、刺猬、小鹿、狐狸、鸭子和蝴蝶，走近摸摸它。</li>' +
-      '<li><b>环境音</b>：进游戏会有很轻的风铃、溪水与低频底噪；右上角 🔔 可以静音。</li>' +
+      '<li><b>环境音</b>：每个片区都有自己的背景音乐和底噪——静坐厅是钟声与木鱼，70 后是老收音机，80 后是电视雪花和电子琴，90 后是磁带与风铃，游戏机厅是 8-bit 芯片乐，天坑是穿堂风与地底轰鸣；走进去会自动切换。</li>' +
+      '<li><b>静音</b>：右上角 🔔 一键关掉所有声音；按 B 切工作表时也会自动安静下来。</li>' +
       '<li>右上角可以暂停或回主菜单，进度会自动记在这台浏览器里。</li>' +
       '<li><b>调节视角</b>：右侧 ＋ / － 拉远拉近；⟲ / ⟳ 转动画面角度；⌖ 回到跟随角色。电脑也能用鼠标滚轮缩放、Shift＋滚轮旋转、按住拖动平移；手机用两指捏合缩放、两指转动旋转视角。</li>' +
       '</ul>' +
