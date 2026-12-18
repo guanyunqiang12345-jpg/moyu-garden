@@ -680,6 +680,10 @@ textarea.input{resize:none;line-height:1.6;}
             <span class="ico">☕</span>
             <span class="txt"><span class="t1">打赏支持</span><span class="t2">喜欢的话请我喝杯咖啡 · 我的微信 HRB9800</span></span>
           </button>
+          <button class="menu-btn" id="mb-hire">
+            <span class="ico">🧩</span>
+            <span class="txt"><span class="t1">定做同款小游戏</span><span class="t2">给公司/店铺做 H5 小游戏 · 微信 HRB9800</span></span>
+          </button>
         </div>
 
         <div class="menu-mini" data-inspector-id="html:ff695dd4:43">
@@ -4477,13 +4481,50 @@ textarea.input{resize:none;line-height:1.6;}
       '<p class="modal-sub" style="margin:0">感谢每一个在工位上偷偷散步的人。</p>' +
       '<div class="modal-actions">' +
         '<button class="btn btn-warm" id="tip-copy">复制微信号</button>' +
+        '<button class="btn btn-ghost" id="tip-hire">定做同款小游戏</button>' +
         '<button class="btn btn-ghost" id="tip-ok">知道了</button>' +
       '</div>'
     );
     $('#tip-ok').onclick = closeModal;
+    $('#tip-hire').onclick = openHire;
     $('#tip-copy').onclick = () => {
       const wx = 'HRB9800';
       const done = () => { const b = $('#tip-copy'); if (b) { const t = b.textContent; b.textContent = '已复制：' + wx; setTimeout(() => { b.textContent = t; }, 1600); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(wx).then(done).catch(done);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = wx; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    };
+  }
+
+  function openHire() {
+    openModal(
+      '<button class="modal-close" aria-label="关闭">×</button>' +
+      '<h2 class="modal-title">定做同款小游戏</h2>' +
+      '<p class="modal-sub">你现在玩的《摸鱼花园》就是一个文件、一台静态服务器就能跑完的 H5 小游戏：不用后端、不用版号、不接支付也能上线，扫码即玩，微信里直接打开。<br>同款能力可以给你的公司、店铺、活动、课程做一个。</p>' +
+      '<div class="tip-card">' +
+        '<div class="tip-row"><span class="tip-k">能做什么</span><span class="tip-v">品牌互动小游戏 · 节日/年会活动页 · 门店打卡收集 · 抽奖转盘 · 答题闯关 · 员工内部小工具 · 单页产品展示页</span></div>' +
+        '<div class="tip-sep"></div>' +
+        '<div class="tip-row"><span class="tip-k">价格</span><span class="tip-v">改皮换文案（用现有玩法）：¥800 起<br>定制玩法 + 美术方向：¥3,000 起<br>完整品牌活动页（含策划/美术/多关卡）：¥8,000 起<br>按需求报价，先给方案再收定金，不满意可退定金</span></div>' +
+        '<div class="tip-sep"></div>' +
+        '<div class="tip-row"><span class="tip-k">周期</span><span class="tip-v">改皮 2–3 天 · 定制玩法 5–10 天 · 完整活动页 2–3 周<br>交付：可直接部署的静态文件 + 部署说明，帮你挂到自己的域名</span></div>' +
+        '<div class="tip-sep"></div>' +
+        '<div class="tip-row"><span class="tip-k">找谁</span><span class="tip-v">微信：<span class="tip-wx">HRB9800</span><br>加好友备注「定制小游戏」，发一句需求（做什么场景、给谁玩、什么时候要），当天回方案和报价。</span></div>' +
+      '</div>' +
+      '<p class="modal-sub" style="margin:0">没有中间商，做游戏的和跟你聊天的是同一个人。</p>' +
+      '<div class="modal-actions">' +
+        '<button class="btn btn-warm" id="hire-copy">复制微信号</button>' +
+        '<button class="btn btn-ghost" id="hire-ok">知道了</button>' +
+      '</div>'
+    );
+    $('#hire-ok').onclick = closeModal;
+    $('#hire-copy').onclick = () => {
+      const wx = 'HRB9800';
+      const done = () => { const b = $('#hire-copy'); if (b) { const t = b.textContent; b.textContent = '已复制：' + wx; setTimeout(() => { b.textContent = t; }, 1600); } };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(wx).then(done).catch(done);
       } else {
@@ -5269,6 +5310,7 @@ textarea.input{resize:none;line-height:1.6;}
   $('#mb-map').addEventListener('click', openMap);
   $('#mb-data').addEventListener('click', openData);
   $('#mb-tip').addEventListener('click', openTip);
+  $('#mb-hire').addEventListener('click', openHire);
   $('#mb-help').addEventListener('click', openHelp);
   $('#mb-privacy').addEventListener('click', openPrivacy);
   $('#mb-reset').addEventListener('click', () => {

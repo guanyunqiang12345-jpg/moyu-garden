@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定做同款 H5 小游戏 · 摸鱼花园工作室</title>
+<meta name="description" content="给公司、门店、活动做纯前端 H5 小游戏：扫码即玩、不用下载、不用后端。改皮 800 元起，定制玩法 3000 元起。微信 HRB9800">
+<style>
+  :root{--ink:#22201c;--muted:#6f6a60;--paper:#fbf7ef;--line:#e4dbc9;--warm:#c8792f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:30px;line-height:1.35;margin:0 0 12px}
+  .lead{color:var(--muted);margin:0 0 28px}
+  .case{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-decoration:none;color:inherit;margin:0 0 32px}
+  .case img{width:100%;display:block}
+  .case .body{padding:16px 18px}
+  .case h3{margin:0 0 6px;font-size:18px}
+  .case p{margin:0;color:var(--muted);font-size:14px}
+  h2{font-size:19px;margin:36px 0 14px;padding-top:14px;border-top:1px solid var(--line)}
+  ul{padding-left:20px;margin:0}
+  li{margin:6px 0}
+  table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:15px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:13px}
+  .price{font-weight:700;white-space:nowrap}
+  .cta{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:32px 0 0}
+  .cta b{font-size:18px}
+  .wx{display:inline-flex;align-items:center;gap:10px;margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:16px;cursor:pointer}
+  .wx span{opacity:.6;font-size:13px}
+  .foot{color:var(--muted);font-size:13px;margin-top:28px}
+  a{color:var(--warm)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>给你的公司、门店或活动，做一个扫码就能玩的小游戏</h1>
+  <p class="lead">我是《摸鱼花园》的作者。那个小游戏是一个 HTML 文件、一台静态服务器就能跑完的纯前端 H5：不用下载、不用注册、不用后端、不需要版号，微信里点开就玩，数据存在用户自己的浏览器里。</p>
+
+  <a class="case" href="./index.html">
+    <img src="./docs/preview.png" alt="摸鱼花园案例截图">
+    <div class="body">
+      <h3>案例：摸鱼花园（已上线，可直接玩）</h3>
+      <p>工位散步小游戏，含 6 个片区、独立背景音乐、老板键一键切回 Excel、本地存档。纯静态部署在 GitHub Pages，手机电脑都能跑。</p>
+    </div>
+  </a>
+
+  <h2>可以做什么</h2>
+  <ul>
+    <li>品牌互动小游戏：门店打卡收集、集章、养成</li>
+    <li>活动页：年会抽奖、节日答题闯关、转盘、盲盒</li>
+    <li>产品展示页：单页介绍 + 小交互 + 一键拨号/加微信</li>
+    <li>内部小工具：抽签、排班、KPI 小看板（纯本地，数据不出内网）</li>
+    <li>已有想法但不会写代码：你说场景，我出能跑的页面</li>
+  </ul>
+
+  <h2>价格与周期</h2>
+  <table>
+    <tr><th>档位</th><th>包含</th><th>价格</th><th>周期</th></tr>
+    <tr><td>改皮</td><td>用现成玩法，换配色、文案、图片、Logo</td><td class="price">¥800 起</td><td>2–3 天</td></tr>
+    <tr><td>定制玩法</td><td>按需求设计核心玩法 + 界面 + 音效</td><td class="price">¥3,000 起</td><td>5–10 天</td></tr>
+    <tr><td>完整活动页</td><td>策划 + 美术方向 + 多关卡 + 数据埋点</td><td class="price">¥8,000 起</td><td>2–3 周</td></tr>
+  </table>
+  <p class="lead" style="font-size:14px">报价按实际需求定，先给方案和明细，确认后收 50% 定金，验收满意再结尾款；做不出来全额退定金。</p>
+
+  <h2>交付什么</h2>
+  <ul>
+    <li>可直接部署的静态文件（HTML/CSS/JS/图片），给谁都跑得起来</li>
+    <li>部署说明：自己的域名、GitHub Pages、阿里云 OSS、公司服务器都能挂</li>
+    <li>源码归你，不锁不加密，后续想自己改也行</li>
+  </ul>
+
+  <div class="cta">
+    <b>想问价，直接发一句需求就行</b>
+    <p class="lead" style="margin:6px 0 0;font-size:14px">做什么场景 · 给谁玩 · 大概什么时候要。当天回方案和报价，不用来回开会。</p>
+    <button class="wx" id="copyBtn">微信：HRB9800 <span>点一下复制</span></button>
+  </div>
+
+  <p class="foot">《摸鱼花园》永久免费，没有广告也没有内购。这里只是接活的地方。<br>← <a href="./index.html">先去玩一下案例</a></p>
+</div>
+<script>
+document.getElementById('copyBtn').onclick = function(){
+  var wx='HRB9800', btn=this, old=btn.innerHTML;
+  var done=function(){btn.innerHTML='已复制：'+wx+' <span>发我一句需求即可</span>';setTimeout(function(){btn.innerHTML=old;},1800);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(wx).then(done).catch(done);}
+  else{var ta=document.createElement('textarea');ta.value=wx;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}
+};
+</script>
+</body>
+</html>
